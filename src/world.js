@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {pi,rand,tau,group,mesh,V,unit,texture,box,rod,cyl} from './model'
+import {railPass,train} from './rail'
 import {bank,batch,geos,images,materials,tree} from './nature'
 const solid=new T.MeshPhongMaterial({shininess:27,specular:0x282522})
-function cityGlass(cols,rows,bright){
+export function cityGlass(cols,rows,bright){
  let map=texture(512,1024,(g,w,h)=>{
   g.fillStyle=bright?'#969993':'#4c5453';g.fillRect(0,0,w,h)
   let dx=w/cols,dy=h/rows
@@ -112,16 +113,8 @@ function riverLife(scene){
   for(let s of [-1,1])w.push(mesh(g,wing,m,0,0,0,s,1,1))
   birds.push([g,w])
  }
- const tram=group(scene)
- for(let i=0;i<3;i++){
-  box(tram,'#d7d2c2',i*6,7.27,0,5.93,2.1,2.34)
-  box(tram,'#526467',i*6,7.53,0,5.97,1.02,2.37)
-  box(tram,'#935039',i*6,6.65,0,5.97,.23,2.37)
-  for(let j=0;j<5;j++)box(tram,'#dbd6ca',i*6+j-2,7.53,1.19,.08,1.01,.012)
- }
- tram.traverse(o=>o.castShadow=false)
+ const tram=train(scene)
  return (t,z)=>{
-  tram.position.set(82-(t*7+27)%130,0,z)
   birds.forEach(([g,w],i)=>{
    const a=t*.22+i*.187
    g.position.set(14+Math.sin(a)*9+i*1.72,2.04+Math.cos(a*1.6)+i*.35,-16+Math.cos(a)*12-i*2.7)
@@ -129,6 +122,7 @@ function riverLife(scene){
    let wave=.4*Math.sin(t*7+i)*Math.max(0,Math.sin(t*1.7+i))-.15
    w[0].rotation.z=-wave;w[1].rotation.z=wave
   })
+  return railPass(tram,t,0,false,z)
  }
 }
 function litter(root){
@@ -155,10 +149,11 @@ export function city(scene){
  return (d,t)=>{
   follow(d)
   bridge.position.z=-66+Math.sin(d*.007)*6
-  life(t,bridge.position.z)
+  const pass=life(t,bridge.position.z)
   blocks.forEach(({root,lod},i)=>{
    const z=((d-16*i+128+105)%128)-105;root.position.z=z
    root.visible=z<19&&z>-97;lod(z)
   })
+  return pass
  }
 }

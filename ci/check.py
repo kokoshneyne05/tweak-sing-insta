@@ -11,7 +11,7 @@ textures = json.loads((root / 'ci/textures.json').read_text())
 
 
 def check(read):
-    for name in ('index.html', 'game.js', 'pack/geometry.bin', 'pack/ripple.jpg'):
+    for name in ('index.html', 'game.js', 'pack/geometry.bin', 'pack/ripple.jpg', 'pack/day.jpg', 'pack/night.jpg'):
         if not read(name):
             raise ValueError(f'Empty resource: {name}')
     for name, spec in textures.items():

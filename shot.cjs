@@ -11,8 +11,8 @@ const src=fs.readFileSync('src/game.js','utf8').replace('frame(last);',`
  if(toggle)switchMode()
  if(state==='go'||steer||combo||count>3){
   if(state==='idle')play()
-  held.clear()
-  if(steer<0)held.add('left');if(steer>0)held.add('right')
+  input.key('capture',null)
+  if(steer<0)input.key('capture','left');if(steer>0)input.key('capture','right')
   if(combo)act(combo===1?'jump':'spin')
  }
  yaw=aim;pitch=lift

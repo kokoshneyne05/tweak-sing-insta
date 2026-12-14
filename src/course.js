@@ -52,37 +52,40 @@ function barrier(g){
  box(g,stripes,0,.718,.173,2.048,.239,.05)
  flatShadow(g,0,.02,0,3.8,1.54)
 }
-export function course(scene){
+export function course(scene,metro=false){
+ const sequence=metro?[1,2,1,0,2,0,1,2,0,1]:[2,1,0,2,0,1,2,0]
+ const spacing=metro?28:30,length=sequence.length*spacing
  const objects=[]
  function botJump(x,d){
   let y=0
   for(const o of objects){
    if(o.kind==='coin'||Math.abs(o.x-x)>1.5)continue
-   const gap=(d-o.z+360)%240-120
+   const gap=(d-o.z+1.5*length)%length-length*.5
    y=Math.max(y,(o.kind==='ramp'?1.68:1.39)*(1-(gap/4.7)**2))
   }
   return y
  }
- // 240 m circuit. z is measured forward from the starting line.
+ // Each map has a different obstacle circuit. z is measured forward from the starting line.
  function make(kind,x,z,h=0){
   let g=group(scene),badge=({coin,ramp,barrier})[kind](g)
   objects.push({kind,x,z,h,g,badge,lap:-9})
  }
  const lanes=[0,-2.36,2.36]
- for(let i=0;i<8;i++){
-  const z=30*i,r=[2,1,0,2,0,1,2,0][i],b=(r+1)%3
+ for(let i=0;i<sequence.length;i++){
+  const z=spacing*i,r=sequence[i],b=(r+(metro&&i%2===0?2:1))%3
   for(let k=0;k<6;k++)make('coin',lanes[r]*(.42+k*.116),z+3.9+k*2.08,k==5?.24:0)
   make('ramp',lanes[r],z+16)
   make('barrier',lanes[b],z+19)
   for(let k=0;k<4;k++)make('coin',lanes[r],z+17.6+k*2.44,1+1.23*Math.sin(pi*k/4))
-  make('barrier',lanes[(b+1)%3],z+27)
+  make('barrier',lanes[3-r-b],z+spacing-3)
  }
- return {botJump,update(d,time,player,active,hit){
+ return {botJump,reset(){for(const o of objects)o.lap=-9},update(d,time,player,active,hit){
   for(let o of objects){
-   let lap=Math.floor((d+228-o.z)/240),ahead=o.z+240*lap-d
+   let lap=Math.floor((d+length-12-o.z)/length),ahead=o.z+length*lap-d
    let {g,kind,x,h}=o
    if(o.lap!==lap||!active&&d===0){o.lap=lap;o.gone=false}
-   g.visible=!o.gone&&ahead>-6&&ahead<(kind==='coin'?45:77)
+   // Retire missed pickups behind the player before they cross the chase camera.
+   g.visible=lap>=0&&!o.gone&&ahead>(kind==='coin'?-.94:-3.8)&&ahead<(kind==='coin'?45:77)
    if(!g.visible)continue
    g.position.set(x,0,-ahead)
    if(kind==='coin'){

@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="UTF-8"><link rel="icon" href="icon.png"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#161530"><title>Hop City — Скейт по набережной</title>
+<meta name="theme-color" content="#161530"><title>Hop City — Скейт по городу</title>
 <style>
 @font-face{font-family:Anton;src:url(antonlatin.woff2)}
 @font-face{font-family:U;src:url(unboundedcyrillic.woff2);unicode-range:U+0400-04FF}
@@ -102,7 +102,94 @@ p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
 #hint{pointer-events:none}
 #place{min-height:2.55em}
 @media(max-width:415px) and (orientation:portrait){#hud .stats{font-size:.92em}#hud .brand{font-size:1.17em}}
-</style></head>
+#hud.free .stat,#hud.free .row>div:first-child{visibility:visible}
+#hud.free .stat:not(#race){display:none}
+#hud.free .stats{opacity:1}
+#hud.free .controls{opacity:.79}
+#hud #tour[aria-pressed=false]{color:white;border-color:#fff6}
+#hud #tour[aria-pressed=true]{color:var(--lime);border-color:#e3c592;background:#181f20af}
+#race{gap:.15em;font:600 1em system-ui}
+#race strong{color:var(--lime);font-weight:750}
+#race span{opacity:.77}
+#clock{display:inline-block;color:#fff4da;font:600 .85em system-ui;letter-spacing:.065em;text-shadow:0 1px 5px #000;margin-left:.15em}
+#hint{position:absolute;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;bottom:max(var(--edge),env(safe-area-inset-bottom))}
+#toast{font:750 1.24em system-ui;top:19%;background:#0d1416ac;border-radius:4em;padding:.5em 1em}
+#driveLeft,#driveRight{display:flex;flex-direction:column;gap:.87em}
+#driveLeft{align-items:flex-start}
+#driveRight{align-items:flex-end}
+#turbo,#brake{display:flex;flex-direction:column;gap:.015em;background:#111b20a8;border:1px solid #fff6;position:relative;width:4.7em;height:4.7em;color:#ffdaa1;backdrop-filter:blur(7px)}
+#brake{color:white;width:4.05em;height:4.05em;margin-left:.14em}
+#brake svg{margin-top:-.26em}
+#turbo{margin-right:.16em}
+#turbo span,#brake span{font:750 .605em system-ui;text-transform:uppercase;letter-spacing:.018em}
+#turbo .meter{position:absolute;left:0;top:0;width:100%;height:100%;transform:rotate(-90deg)}
+#turbo.active{color:#ffefb5;background:#9c5103ca;box-shadow:0 0 1.2em #ffb14288}
+#turbo.empty{color:#a7adad}
+#brake.active{background:#a53a21cf}
+.boostRow{display:flex;align-items:center;gap:.7em}
+.speed{color:#fafcfb;text-shadow:0 1px 3px #000;font:550 .9em system-ui;white-space:nowrap;align-self:center;background:#111b2070;border-radius:2em;padding:.32em .8em}
+.speed b{font:700 1.43em system-ui;font-variant-numeric:tabular-nums}
+#hud.swipe #driveLeft,#hud.swipe #driveRight>.cluster{display:none}
+#hud.swipe .controls{justify-content:flex-end}
+#hud.swipe .boostRow{flex-direction:column-reverse}
+#hud.swipe #hint{bottom:max(2em,env(safe-area-inset-bottom))}
+#hud.swipe #driveRight{margin-right:.15em}
+#veil{padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y}
+#panel,#panel *{touch-action:pan-y}
+#panel{display:grid;gap:1em;padding:1.55em;width:min(55em,100%);border:1px solid #c5e1dc40;border-radius:1.8em;background:#121b1df5;color:#f5f8f6;max-height:100%;font:600 clamp(13px,1.22vw,17px) system-ui;overflow:auto;text-align:left}
+#panel h1{font-size:1.48em;transform:none;letter-spacing:-.03em}
+#panel p{font:500 .92em/1.5 system-ui;color:#c0cecc;margin:0}
+#panel .heading{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.options{display:grid;grid-template-columns:1.1fr 1fr;gap:1.5em}
+.fields,.actions,.setting{display:flex;flex-direction:column;gap:.72em}
+.actions{justify-content:flex-end}
+.setting{gap:.32em}
+.setting>span{font-size:.77em;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:#b6c4c2}
+.pair,.segments{display:flex;gap:.51em}
+.segments{padding:.26em;border-radius:1em;background:#060a0c85;gap:.1em}
+#panel button{min-height:3em;font:650 .94em system-ui;letter-spacing:0;border:0;border-radius:.9em;padding:.6em;gap:.5em}
+.segments button{flex:1}
+#panel .segments button[aria-pressed=true]{background:#384647;color:#ffdb9d;box-shadow:0 1px 3px #0004}
+#panel .segments button{min-height:2.72em;white-space:nowrap;font-size:.88em}
+#panel .toggle:before{content:'';background:#768185;height:.58em;width:.58em;border-radius:50%}
+#panel .toggle[aria-pressed=true]:before{background:#89ebc3;box-shadow:0 0 .58em #63f4b274}
+#panel .small,#panel .choice{background:#effdfa12}
+#panel .go{color:#191b18;background:#f4d296}
+#mode{margin:0}
+#panel .actions .pair>button{width:auto;flex:1}
+#panel .actions .pair #resume{flex:1.45}
+#guide{white-space:pre-line}
+#panel button:disabled{opacity:.52}
+@media (orientation:portrait){
+ #panel{width:min(100%,32em);font-size:clamp(13px,3.55vw,16px);padding:1.15em}
+ .options{grid-template-columns:1fr;gap:1em}
+ #panel .heading{align-items:start;flex-direction:column}
+ #panel .actions .pair>button{min-height:3.37em}
+ #hud .brand{font-size:1.04em}
+ #hint,#hud.swipe #hint{bottom:calc(16.6em + env(safe-area-inset-bottom));font-size:.93em}
+ #hud .stats{gap:.3em;font-size:1.04em}
+ #hud .stat{padding:0 .6em;font-size:.96em}
+ #hud #place{font-size:1.07em}
+ #hud #clock{font-size:1em}
+ #hud .ctrl{font-size:1.18em}
+ #hud .speed{font-size:1em}
+}
+@media(max-height:500px){
+ #panel{font-size:clamp(11.5px,3.33vh,15px);gap:.6em;padding:.98em 1.3em}
+ .fields,.actions{gap:.48em}
+ .setting{gap:.15em}
+ #hud .ctrl{font-size:1.25em}
+ #hud .speed{font-size:1.12em}
+ #hint{font-size:1.06em}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #hud .stats{font-size:.93em}
+ #hud .brand{font-size:.97em}
+ #panel{padding:.84em;font-size:12px}
+ #hud .ctrl{font-size:1.1em}
+}
+</style>
+</head>
 <body>
 <svg style="position:absolute;width:0;height:0"><defs>
 <symbol id="eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.3"/></g></symbol>
@@ -117,27 +204,50 @@ p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
 <div id="shade"></div>
 <div id="hud">
 <div class="row"><div><div class="brand"><svg><use href="#hare"/></svg><span>HOP</span><b>CITY</b></div>
-<button id="place"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23C9 19 3 14 3 10a9 9 0 1 1 18 0c0 4-6 10-9 13M12 6a3.5 3.5 0 1 0 .001 7A3.5 3.5 0 0 0 12 6"/></svg><span id="loc"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
+<button id="place"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23C9 19 3 14 3 10a9 9 0 1 1 18 0c0 4-6 10-9 13M12 6a3.5 3.5 0 1 0 .001 7A3.5 3.5 0 0 0 12 6"/></svg><span id="loc"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button><div id="clock"></div></div>
 <div class="stats">
+<div id="race" class="stat" title="Место в заезде"><strong id="placeNo">3</strong><span>/3</span></div>
 <div class="stat"><svg><use href="#coin"/></svg><strong id="gold">0</strong></div>
 <div class="stat"><svg viewBox="0 0 32 32" style="transform:skew(-12deg)"><path d="M5 3h23v18H8v8H5z"/><path fill="#26263a" d="M8 3h6v6H8zm12 0h6v6h-6zM14 9h6v6h-6zm-6 6h6v6H8zm12 0h6v6h-6z"/></svg><strong id="dist">0</strong><i>м</i></div>
-<button id="tour" title="Свободный заезд" aria-label="Свободный заезд"><svg><use href="#eye"/></svg></button>
+<button id="tour" title="Обзор" aria-label="Обзор камеры" aria-pressed="false"><svg><use href="#eye"/></svg></button>
 <button id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="6" height="20" rx="2"/><rect x="14" y="2" width="6" height="20" rx="2"/></svg></button>
 </div></div>
 <div id="toast"></div>
 <div class="controls">
+<div id="driveLeft">
+<button class="ctrl" id="brake" aria-label="Тормоз" title="Тормоз"><svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 10 16 18 25 10 M7 18 16 26 25 18"/></g></svg><span>Тормоз</span></button>
 <div class="cluster"><button class="ctrl steer" id="left" aria-label="Влево"><svg><use href="#arr"/></svg></button><button class="ctrl steer" id="right" aria-label="Вправо"><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
-<div id="hint">Коснись, чтобы ехать</div>
-<div class="cluster"><button class="ctrl" id="spin" aria-label="Трюк"><svg viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" d="M8 27C-9 12 40 5 37 21Q36 28 20 29"/><path d="m24 20-13 9 13 8Z"/></svg></button>
-<button class="ctrl" id="jump" aria-label="Прыжок"><svg viewBox="0 0 40 40"><path d="M6 22 20 8l14 14M20 9v24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 </div>
-<div id="veil" hidden><div id="panel">
-<h1 id="title"></h1><p id="result"></p>
-<button class="choice" id="change"><svg><use href="#arr"/></svg><span id="district"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button>
-<div class="cluster"><button class="small" id="sound">Звук</button><button class="small" id="reset">Сначала</button></div>
-<button class="small" id="mode"><svg><use href="#eye"/></svg><span id="modeLabel"></span></button>
-<button class="go" id="resume"></button>
-<p>← → или A D для поворота · Пробел для прыжка<br>Трюк — X · Пауза — Esc<br>Веди пальцем по экрану, чтобы осмотреться</p>
+<div id="hint">Коснись, чтобы ехать</div>
+<div id="driveRight">
+<div class="boostRow"><div class="speed"><b id="kmh">0</b> км/ч</div>
+<button class="ctrl" id="turbo" aria-label="Удерживать турбо" title="Удерживать турбо">
+<svg class="meter" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" stroke="currentColor" stroke-width="2.6" fill="none" pathLength="100" stroke-dasharray="100" id="charge"/></svg>
+<svg viewBox="0 0 28 28"><path d="M17 1 4 16h8l-1 11 13-16h-9z"/></svg><span id="boostLabel">Турбо</span></button></div>
+<div class="cluster"><button class="ctrl" id="spin" aria-label="Трюк"><svg viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" d="M8 27C-9 12 40 5 37 21Q36 28 20 29"/><path d="m24 20-13 9 13 8Z"/></svg></button>
+<button class="ctrl" id="jump" aria-label="Прыжок"><svg viewBox="0 0 40 40"><path d="M6 22 20 8l14 14M20 9v24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</div>
 </div></div>
+<div id="veil" hidden>
+<section id="panel" role="dialog" aria-labelledby="title" aria-modal="true">
+<div class="heading"><h1 id="title"></h1><p id="result"></p></div>
+<div class="options">
+<div class="fields">
+<div class="setting"><span>Карта</span>
+<div class="segments"><button id="river">Речной парк</button><button id="neon">Неоновый квартал</button></div></div>
+<div class="setting"><span>Управление</span>
+<div class="segments"><button id="buttons">Кнопки</button><button id="swipes">Свайпы</button></div></div>
+<div class="setting"><span>Освещение</span>
+<button class="choice" id="change"><svg><use href="#arr"/></svg><span id="district"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
+<div class="pair"><button class="small toggle" id="cycle">Смена суток</button><button class="small toggle" id="sound">Звук</button></div>
+</div>
+<div class="actions">
+<p id="guide"></p>
+<button class="small" id="mode"><span id="modeLabel"></span></button>
+<div class="pair"><button class="small" id="reset">Сначала</button><button class="go" id="resume"></button></div>
+</div>
+</div>
+</section>
+</div>
 <div id="loading"><div><div class="brand"><svg><use href="#hare"/></svg>HOP<b>CITY</b></div><p id="msg" style="animation:pulse 1.15s infinite">Готовим доски…</p></div></div>
 <script src="game.js"></script></body></html>
