@@ -1,0 +1,45 @@
+name: Hop City iOS
+on:
+  push:
+    branches:
+      - hop-city-build
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: iPhone Release (unsigned)
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Confirm iOS SDK
+        run: |
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "Building for iOS using SDK $sdk"
+          test "${sdk%%.*}" -ge 27
+      - name: Restore HD textures and bundle the game
+        run: |
+          npm ci --no-fund --no-audit
+          python3 fetch.py
+          npm run ios
+          python3 ci/check.py ios/App/App/public
+      - name: Build and verify IPA
+        run: bash ci/ios.sh
+      - name: Save unsigned IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: out/HopCity-unsigned.ipa
+          archive: false
+          if-no-files-found: error
+          retention-days: 7

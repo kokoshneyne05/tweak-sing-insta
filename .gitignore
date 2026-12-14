@@ -1,6 +1,9 @@
-build/
-dist/
-third_party/
-*.xcodeproj/
-*.xcworkspace/
-.DS_Store
+node_modules/
+www/
+assets/
+*.log
+tmp/
+
+/ios/App/App/public/
+/out/
+/.build/

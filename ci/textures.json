@@ -1,0 +1,98 @@
+{
+  "sky0.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy_puresky.jpg",
+    "sha256": "2bdd7abe32f1d2f7a626e0a6e45bb808313f29bd41d758eacbdba91560e93f04"
+  },
+  "sky1.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_morning_puresky.jpg",
+    "sha256": "39bc6dc2b092fe44f222e0d3bfd1c259f98a95fe21a2a20c5b38b01a8e2eef70"
+  },
+  "sky2.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloppenheim_06_puresky.jpg",
+    "sha256": "4084ddd6c57d76e05ac7de9f563077aabd77d07f6b03593d0930a3fc515494b4"
+  },
+  "sky3.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_noon_puresky.jpg",
+    "sha256": "6b1a65860f06cbef8627eb6629ed44841d273aa58fa841e0bba353beaaa2d2ff"
+  },
+  "sky4.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_afternoon_puresky.jpg",
+    "sha256": "b140dde1ff0239cca45ed0eeb6631f9604f649ae1287b715d3e0d8057e0e5300"
+  },
+  "sky5.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lonely_road_afternoon_puresky.jpg",
+    "sha256": "ec76cc44c765d595e088750baef89255e51a9601cec927a4d93be41df568acd3"
+  },
+  "sky6.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_late_afternoon_puresky.jpg",
+    "sha256": "d247fbe9aed3cdda3315494c3741f2603f669aded5828f16d3b1cc2c3f36649f"
+  },
+  "sky7.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/belfast_sunset_puresky.jpg",
+    "sha256": "a774a5144689e9cd721d6fb34638a29ef9814ff3b7048dcba23a2fee26aefdf4"
+  },
+  "sky8.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_sunset_puresky.jpg",
+    "sha256": "bc8cd45f68e94a669ce89dde00af8d647d2ea1c5522f49babab38621b4fafeb5"
+  },
+  "sky9.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_dusk_2_puresky.jpg",
+    "sha256": "9c2936a301fbc1b700a2ef3d8fdb50644df0e3c2bf2c5329527bb3685d55b32a"
+  },
+  "sky10.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_moonrise_puresky.jpg",
+    "sha256": "9ecc27697726c9cbdf4989af117830546be296153e8f90e27e54ee960ee1f863"
+  },
+  "sky11.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/qwantani_night_puresky.jpg",
+    "sha256": "e557a79662a413d93e7248a418a1f2f11cca604ffd3a56bb9687d925629b7e2d"
+  },
+  "road0.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_02/asphalt_02_diff_4k.jpg",
+    "sha256": "d1601354507b6c4a46aa741b9134f9f23f738596a2bdcd20792e50ca554018e0"
+  },
+  "road1.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_03/asphalt_03_diff_4k.jpg",
+    "sha256": "b516907a696e7bb9a4a08904deacebc3693f4bdd352192dd587ae436c8bab368"
+  },
+  "road2.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_04/asphalt_04_diff_4k.jpg",
+    "sha256": "8bdcf7db4ca716160802c32d548e0c342d11ea50eeea97791fde9cb957cc8616"
+  },
+  "road3.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_05/asphalt_05_diff_4k.jpg",
+    "sha256": "4ae8333c34f5158455b9cfa038580997fba4951a7c6bec0a1a8b0e032a488ea1"
+  },
+  "road4.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_06/asphalt_06_diff_4k.jpg",
+    "sha256": "e7d2e54b139efa2f769551b2374671abc5bb1ddbce3a14f56706cb64d6a3d48c"
+  },
+  "road5.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_07/asphalt_07_diff_4k.jpg",
+    "sha256": "7c46a2e5e7483a126131891410ba625ce5a64afaa0f7421c5c194641b5ea7f1f"
+  },
+  "road6.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_floor/asphalt_floor_diff_4k.jpg",
+    "sha256": "081b60165476e2437fc9646a4f80d611a0d6b7a8c3d99975108b210bbd5c58d9"
+  },
+  "road7.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/worn_asphalt/worn_asphalt_diff_4k.jpg",
+    "sha256": "046f5b44b4001831fb9c3fcd9be067dc955cfcf8df9acd10641b5db5bd416d38"
+  },
+  "road8.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/clean_asphalt/clean_asphalt_diff_4k.jpg",
+    "sha256": "f6fbda284c86947c16ba91dbaf7c57bc16ec8e5497a649cdc61ca1c9310d02af"
+  },
+  "road9.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_01/asphalt_01_diff_4k.jpg",
+    "sha256": "802216690827192e5418ce194622f671f08c476ea48856cadb88804f7d83e42f"
+  },
+  "road10.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_pit_lane/asphalt_pit_lane_diff_4k.jpg",
+    "sha256": "01d667c342f60c1824b8e3e23e7a9e6715e5dc29e059ad9d86a3c6f46b1398a3"
+  },
+  "road11.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_track/asphalt_track_diff_4k.jpg",
+    "sha256": "5719cb6a2cacdcd22edc82118be79a54b24c681aa2a6c1c3bf6a00d50f68c6c9"
+  }
+}

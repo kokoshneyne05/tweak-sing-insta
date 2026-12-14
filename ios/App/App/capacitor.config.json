@@ -1,0 +1,11 @@
+{
+	"appId": "games.hopcity.skate",
+	"appName": "Hop City",
+	"webDir": "www",
+	"backgroundColor": "#141328",
+	"ios": {
+		"contentInset": "never",
+		"scrollEnabled": false
+	},
+	"packageClassList": []
+}

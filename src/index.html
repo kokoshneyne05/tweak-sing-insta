@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><link rel="icon" href="icon.png"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#161530"><title>Hop City — Скейт по набережной</title>
+<style>
+@font-face{font-family:Anton;src:url(antonlatin.woff2)}
+@font-face{font-family:U;src:url(unboundedcyrillic.woff2);unicode-range:U+0400-04FF}
+@font-face{font-family:U;src:url(unboundedlatin.woff2)}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+:root{--ink:#131225;--lime:#efff35;--pink:#ff3a8b;--glass:rgba(13,13,35,.76);--u:clamp(.65px,min(.098vw,.15vh),1.25px);--edge:calc(30 * var(--u))}
+body,html{margin:0;overscroll-behavior:none;height:100%;overflow:hidden;color:white;font:calc(var(--u)*16) U,Arial,sans-serif;background:#84c7ff}
+canvas,#shade,#hud,#veil,#loading{position:absolute;inset:0;width:100%;height:100%}
+#shade{background:linear-gradient(180deg,#0d174431,transparent 19%,transparent 71%,#18172955);pointer-events:none}
+#hud{padding:max(var(--edge),env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) max(var(--edge),env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+button{color:inherit;cursor:pointer;background:none;padding:0;border:none;font:inherit;pointer-events:all;display:inline-flex;align-items:center;justify-content:center;transition:scale .1s,filter .12s}
+button:active,button.down{scale:.91;filter:brightness(.85)}
+@media(hover:hover){button:hover{filter:brightness(1.16)}}
+svg{height:1em;width:1em;overflow:visible;fill:currentColor;flex:none}
+.row,.stats,.stat,.controls,.cluster,.brand,#hint,.small{display:flex;align-items:center}
+.row,.controls{justify-content:space-between}
+.row{align-items:flex-start}
+.brand{font:italic 3.15em/.98 Anton;letter-spacing:-.02em;filter:drop-shadow(0 .07em 0 var(--ink));transform:rotate(-4deg) skewX(-5deg);margin:0 0 .22em .03em;-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill}
+.brand b{color:var(--lime);font-weight:400;margin-left:.09em}
+.brand svg{height:1.32em;width:1.4em;margin-right:.05em}
+.brand span,.brand b{paint-order:stroke fill}
+#place{background:var(--glass);font-size:.77em;padding:.6em 1em;border-radius:20em;gap:.62em;margin-left:.22em}
+#place svg{color:var(--lime);height:1.35em;width:1.35em}
+#place svg+span+svg{color:white;width:.85em}
+.stats{gap:.9em}
+.stat,#pause,.steer{background:var(--glass);box-shadow:0 .18em .1em #10102b32,inset 0 0 0 1.5px #ffffff42}
+.stat{border-radius:3em;height:3.35em;gap:.55em;padding:0 1.2em 0 .86em}
+.stat svg{font-size:2em}
+.stat strong{font:italic 1.65em Anton;letter-spacing:.03em;min-width:1em}
+.stat i{font-size:.86em;margin-left:-.32em;align-self:center;transform:translateY(.32em)}
+#pause{height:3.35em;width:3.35em;border-radius:50%}
+#pause svg{font-size:1.44em}
+.controls{align-items:end}
+.cluster{gap:1em;align-items:end}
+.ctrl{width:5.25em;height:5.25em;border-radius:50%}
+.steer{background:#16162e80;box-shadow:inset 0 0 0 .17em #fff9,0 .24em .2em #0d0a252b;backdrop-filter:blur(5px)}
+.ctrl svg{font-size:2.55em}
+#jump,#spin,.go{background:var(--lime);color:var(--ink);box-shadow:0 .28em 0 var(--ink);border:.19em solid var(--ink)}
+#jump{width:6.25em;height:6.25em}
+#jump svg{font-size:3.35em}
+#spin{background:var(--pink);color:white;transform:translateY(-.1em);width:4.7em;height:4.7em}
+#hint{align-self:end;justify-content:center;font-size:.94em;gap:.7em;text-shadow:0 .14em .22em #090b22,0 0 .38em #090b22;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.64}}
+#toast{position:absolute;top:18%;left:50%;text-align:center;transform:translateX(-50%) rotate(-5deg) skew(-7deg);color:var(--lime);text-shadow:.07em .1em var(--ink);font:2.5em Anton;white-space:nowrap;opacity:0;transition:opacity .15s}
+#veil,#loading{display:grid;place-items:center;background:#090e285e;backdrop-filter:blur(7px)}
+#loading{background:var(--ink);text-align:center;z-index:5}
+#panel{background:#151528f5;border:2px solid #ffffff47;box-shadow:0 .5em 2em #15152355;border-radius:1.8em;padding:1.7em;width:min(28em,94vw);text-align:center;max-height:98%;overflow:auto}
+h1{font-size:1.82em;transform:skew(-9deg);margin:0;color:var(--lime)}
+p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
+.go,.small,.choice{width:100%;padding:1em;border-radius:1em;gap:.7em}
+.small,.choice{background:#ffffff16;font-size:.88em}
+.choice{justify-content:space-between}
+.choice svg{font-size:1.3em;color:var(--lime)}
+#panel .cluster{gap:.7em;margin:.75em 0}
+[hidden]{display:none!important}
+@media(orientation:portrait){:root{--u:clamp(.65px,.176vw,1.3px);--edge:1.25em}.stats{gap:.45em}.stat{padding:0 .9em;gap:.4em}.brand{font-size:2.55em}#hint{position:absolute;left:0;right:0;bottom:calc(9em + env(safe-area-inset-bottom))}.ctrl{font-size:1.15em}#panel{font-size:1.22em}}
+@media(max-width:380px) and (orientation:portrait){.stat{font-size:.87em}.brand{font-size:2.08em}.stats{gap:.15em}.cluster{gap:.55em}}@media(max-height:500px){#panel{padding:1.25em}#hud{padding-bottom:max(1.5em,env(safe-area-inset-bottom))}.ctrl{font-size:1.18em}}
+:root{--ink:#131918;--lime:#ebca8b;--pink:#b66d36;--glass:#10161661}
+#shade{background:linear-gradient(180deg,#06101036,transparent 20%,transparent 77%,#10121461)}
+.brand{transform:none;filter:none;font:normal 1.16em/1 system-ui;letter-spacing:.21em;font-weight:840;-webkit-text-stroke:0;text-shadow:0 2px 6px #0009;gap:.22em;padding-top:.12em}
+.brand b{font-weight:500;margin:0;color:#ffdda0}
+.brand svg{height:1.55em;width:1.6em;margin-right:.45em;filter:grayscale(1)}
+#place{background:none;color:#f8f6f0;text-shadow:0 1px 5px #000;font:550 .93em system-ui;padding:.25em 0;gap:.4em;min-height:2em}
+#place svg{color:inherit;width:1em;height:1em}
+#place svg:first-child{display:none}
+.stat,#pause,.steer,#jump,#spin{border:1px solid #ffffff5c;background:#1a222544;box-shadow:0 1px 9px #0001;backdrop-filter:blur(8px);color:white}
+.stats{gap:.5em}
+.stat,#pause{height:2.86em;font-size:1em;background:#161c2180}
+#pause{width:2.86em}
+#pause svg{font-size:1.02em}
+.stat{gap:.46em;padding:0 .92em}
+.stat i{font:500 .9em system-ui;margin-left:-.23em;transform:none}
+.stat strong{font:590 1.08em system-ui;letter-spacing:.03em;min-width:.6em}
+.stat svg{font-size:1.24em}
+#hint{font:510 .98em system-ui;text-shadow:0 1px 4px #000;background:#10141969;backdrop-filter:blur(12px);border:1px solid #fff4;padding:.62em 1.24em;border-radius:4em;animation:none}
+.ctrl,#spin{width:4.34em;height:4.34em;background:#19232443}
+#jump{width:5.16em;height:5.16em;background:#ebd5ab36;border-color:#fff9}
+.ctrl svg,#spin svg{font-size:1.8em}
+#jump svg{font-size:2.28em}
+#panel,#loading{background:#121c1ef0}
+#panel{font:600 1.04em system-ui}
+#panel .go{box-shadow:none}
+#toast{font-size:1.4em;transform:translateX(-50%);text-shadow:0 1px 6px #070d10}
+#loading .brand{font-size:2em}
+@media(orientation:portrait){#hint{font-size:1.14em}.brand{font-size:1.38em}.ctrl{font-size:1.32em}#panel{font-size:1.4em}}
+@media(max-height:500px){.ctrl{font-size:1.46em}.stats{font-size:1.23em}#place{font-size:1.22em}.brand{font-size:1.4em}#hint{font-size:1.21em}#panel{font-size:1.23em}}
+
+#tour{height:2.86em;width:2.86em;border-radius:50%;border:1px solid #ffffff5c;background:#161c2180;backdrop-filter:blur(8px)}
+#tour svg{font-size:1.55em}
+#hud.free .stat,#hud.free .row>div:first-child{visibility:hidden}
+#hud.free .controls{opacity:.15;transition:opacity .4s}
+#hud.free .controls:active{opacity:.9}
+#hud.free #tour{color:var(--lime);border-color:#e3c592ba}
+#hud.free .stats{opacity:.55}
+#mode{margin-bottom:.8em}
+#mode svg{margin-left:.5em;width:1.45em;height:1.45em}
+#hint{pointer-events:none}
+#place{min-height:2.55em}
+@media(max-width:415px) and (orientation:portrait){#hud .stats{font-size:.92em}#hud .brand{font-size:1.17em}}
+</style></head>
+<body>
+<svg style="position:absolute;width:0;height:0"><defs>
+<symbol id="eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.3"/></g></symbol>
+<symbol id="hare" viewBox="0 0 76 72">
+<g stroke="#131225" stroke-width="4" stroke-linejoin="round"><path fill="#fff" d="M29 36C12 28 -3 13 5 8Q13 1 43 29C29 8 35 -3 46 5Q52 10 57 30Q72 35 71 50Q70 68 45 68L32 66L19 67L25 61L11 59L21 53L8 48L23 45Z"/>
+<path stroke="none" fill="#ff4890" d="M36 34Q7 17 10 13Q14 10 41 33M47 29Q37 8 42 10Q46 10 52 29"/>
+<path d="M29 38L61 43L68 42L67 49L63 49Q60 57 54 46Q47 59 39 44L28 42Z" fill="#131225" stroke-width="2"/>
+<path d="M59 55l5 1-3 3Z" stroke-width="2" fill="#131225"/></g></symbol>
+<symbol id="coin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="#f0d195" fill="none" stroke-width="3"/><path fill="#f3d9a1" d="m24 8 4.5 9.7L39 19l-7.7 7.4L33 37l-9-5-9 5 1.7-10.6L9 19l10.5-1.3Z"/></symbol>
+<symbol id="arr" viewBox="0 0 32 32"><path d="M21 5 10 16l11 11" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="shade"></div>
+<div id="hud">
+<div class="row"><div><div class="brand"><svg><use href="#hare"/></svg><span>HOP</span><b>CITY</b></div>
+<button id="place"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23C9 19 3 14 3 10a9 9 0 1 1 18 0c0 4-6 10-9 13M12 6a3.5 3.5 0 1 0 .001 7A3.5 3.5 0 0 0 12 6"/></svg><span id="loc"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
+<div class="stats">
+<div class="stat"><svg><use href="#coin"/></svg><strong id="gold">0</strong></div>
+<div class="stat"><svg viewBox="0 0 32 32" style="transform:skew(-12deg)"><path d="M5 3h23v18H8v8H5z"/><path fill="#26263a" d="M8 3h6v6H8zm12 0h6v6h-6zM14 9h6v6h-6zm-6 6h6v6H8zm12 0h6v6h-6z"/></svg><strong id="dist">0</strong><i>м</i></div>
+<button id="tour" title="Свободный заезд" aria-label="Свободный заезд"><svg><use href="#eye"/></svg></button>
+<button id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="6" height="20" rx="2"/><rect x="14" y="2" width="6" height="20" rx="2"/></svg></button>
+</div></div>
+<div id="toast"></div>
+<div class="controls">
+<div class="cluster"><button class="ctrl steer" id="left" aria-label="Влево"><svg><use href="#arr"/></svg></button><button class="ctrl steer" id="right" aria-label="Вправо"><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
+<div id="hint">Коснись, чтобы ехать</div>
+<div class="cluster"><button class="ctrl" id="spin" aria-label="Трюк"><svg viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" d="M8 27C-9 12 40 5 37 21Q36 28 20 29"/><path d="m24 20-13 9 13 8Z"/></svg></button>
+<button class="ctrl" id="jump" aria-label="Прыжок"><svg viewBox="0 0 40 40"><path d="M6 22 20 8l14 14M20 9v24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+</div>
+<div id="veil" hidden><div id="panel">
+<h1 id="title"></h1><p id="result"></p>
+<button class="choice" id="change"><svg><use href="#arr"/></svg><span id="district"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button>
+<div class="cluster"><button class="small" id="sound">Звук</button><button class="small" id="reset">Сначала</button></div>
+<button class="small" id="mode"><svg><use href="#eye"/></svg><span id="modeLabel"></span></button>
+<button class="go" id="resume"></button>
+<p>← → или A D для поворота · Пробел для прыжка<br>Трюк — X · Пауза — Esc<br>Веди пальцем по экрану, чтобы осмотреться</p>
+</div></div>
+<div id="loading"><div><div class="brand"><svg><use href="#hare"/></svg>HOP<b>CITY</b></div><p id="msg" style="animation:pulse 1.15s infinite">Готовим доски…</p></div></div>
+<script src="game.js"></script></body></html>
