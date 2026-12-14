@@ -1,4 +1,4 @@
-"""Reproduce the exact 24 HD maps used in the original Hop City project."""
+"""Restore the 12 panoramas and 12 sets of HD road textures for Hop City."""
 import hashlib
 import json
 import subprocess

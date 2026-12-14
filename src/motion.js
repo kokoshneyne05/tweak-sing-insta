@@ -5,9 +5,9 @@ export function newDrive() {
   pulse:0,slow:0,rivals:[6.3,12.5],place:3}
 }
 
-export function driveStep(d,seconds,meters,free,turbo,brake,elapsed) {
+export function driveStep(d,seconds,meters,free,turbo,brake,elapsed,penalty=0) {
  const base=free?6.6:Math.min(17,9.3+meters*.013)
- const wants=turbo||d.pulse>0
+ const wants=!penalty&&(turbo||d.pulse>0)
  d.braking=brake||d.slow>0
  if(!wants&&d.charge>=.16)d.locked=false
  d.boosting=wants&&!d.braking&&!d.locked&&d.charge>0
@@ -18,7 +18,7 @@ export function driveStep(d,seconds,meters,free,turbo,brake,elapsed) {
  }else if(d.delay>0)d.delay-=seconds
  else if(!wants||d.locked)d.charge=Math.min(1,d.charge+seconds/7)
  d.pulse=Math.max(0,d.pulse-seconds);d.slow=Math.max(0,d.slow-seconds)
- const target=d.braking?0:base+(d.boosting?8.7:0)
+ const target=d.braking?0:penalty?3.5:base+(d.boosting?8.7:0)
  const accel=d.braking?24:d.boosting?18:10
  if(!elapsed)d.speed=base
  d.speed+=Math.max(-accel*seconds,Math.min(accel*seconds,target-d.speed))

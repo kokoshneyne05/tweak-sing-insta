@@ -7,6 +7,8 @@ import {outdoor,names} from './light'
 import {course} from './course'
 import {controls} from './controls'
 import {newDrive,driveStep,gestureDrive} from './motion'
+import {tiltControl} from './tilt'
+import {finishGate,crossing,seconds} from './sprint'
 import {Sound} from './audio'
 
 const $=id=>document.getElementById(id)
@@ -22,6 +24,7 @@ async function start(){
  document.body.prepend(canvas)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  let free=false,state='boot',district=0,best=0,mute=false,time=0,distance=0,coins=0,vx=0,spin=0,squat=0,toast=0
+ let gyro=false,sensitivity=1,gyroError=""
  let map=0,swipe=false,auto=true,hour=15,elapsed=0,target=null
  let yaw=0,pitch=0,camYaw=0,camPitch=0
  let drive=newDrive()
@@ -30,13 +33,28 @@ async function start(){
   best=Number(localStorage.hopBest)||0
   district=clamp(Math.trunc(Number(localStorage.hopSky)||0),0,names.length-1)
   mute=localStorage.hopMute==='true'
-  swipe=localStorage.hopSwipe==='true'
+  gyro=localStorage.hopGyro==='true'
+  sensitivity=clamp(parseInt(localStorage.hopSensitivity??'1',10)||0,0,2)
+  swipe=!gyro&&localStorage.hopSwipe==='true'
   map=Number(localStorage.hopMap==='1')
   auto=localStorage.hopCycle===undefined?district===0:localStorage.hopCycle==='true'
  }catch{}
  function save(){
-  try{Object.assign(localStorage,{hopBest:best,hopSky:district,hopMute:mute,hopSwipe:swipe,hopMap:map,hopCycle:auto})}catch{}
+  try{Object.assign(localStorage,{hopBest:best,hopSky:district,hopMute:mute,hopSwipe:swipe,hopGyro:gyro,hopSensitivity:sensitivity,hopMap:map,hopCycle:auto})}catch{}
  }
+ const tilt=tiltControl({
+  status:(message,value)=>{
+   if($('veil').hidden)return
+   label('balance',message)
+   $('cursor').style.left=(50+46*value)+'%'
+  },
+  failed:message=>{
+   gyro=false;gyroError=message
+   save();sync()
+   if($('veil').hidden)notice('Гироскоп недоступен · включены кнопки')
+  }
+ })
+ tilt.setLevel(sensitivity)
  const sound=new Sound()
  sound.mute(mute)
  const light=outdoor(scene,renderer,camera)
@@ -48,7 +66,11 @@ async function start(){
   if(state==='pause'||state==='end')light.draw()
  }
  resize();addEventListener('resize',resize)
- const maps=[]
+ const maps=[],gate=finishGate(scene),records=[0,0]
+ let sprint=false,penalty=0,finishTimes=[]
+ try{
+  for(const i of [0,1])records[i]=Number(localStorage['hopTime'+i])||0
+ }catch{}
  let current
  function selectMap(i){
   if(!maps[i]){
@@ -71,14 +93,21 @@ async function start(){
  function sync(){
   $('hud').classList.toggle('free',free)
   $('hud').classList.toggle('swipe',swipe)
-  $('modeLabel').textContent=free?'Заезд с препятствиями':'Свободный заезд'
+  $('hud').classList.toggle('gyro',gyro)
+  $('gyroPanel').hidden=!gyro
+  $('gyroError').hidden=!gyroError
+  label('gyroError',gyroError)
+  label('sensitivity','Чувств. '+['низкая','средняя','высокая'][sensitivity])
+  $('modeLabel').textContent=free?'Бесконечный':'Свободный заезд'
+  $('sprint').textContent=sprint?'Бесконечный':'Спринт · '+current.track.length+' м'
+  $('lap').hidden=!sprint
   $('loc').innerText=places[map]
   $('district').innerText=auto?'Авто · '+clockText(hour):names[district]+' · '+(district+1)+'/12'
-  for(const [id,on] of Object.entries({sound:!mute,cycle:auto,buttons:!swipe,swipes:swipe,river:map===0,neon:map===1})){
+  for(const [id,on] of Object.entries({sound:!mute,cycle:auto,buttons:!swipe&&!gyro,swipes:swipe,gyro,river:map===0,neon:map===1})){
    $(id).setAttribute('aria-pressed',String(on))
   }
-  $('hint').textContent=swipe?'Свайп для движения · Тап для прыжка':'Коснись, чтобы ехать'
-  $('guide').textContent=(swipe?
+  $('hint').textContent=gyro?'Наклоняй телефон · Тап для старта':swipe?'Свайп для движения · Тап для прыжка':'Коснись, чтобы ехать'
+  $('guide').textContent=gyro?'Наклоняй телефон влево и вправо.\nТап — прыжок, два тапа — трюк. ↑ Турбо · ↓ Тормоз.':(swipe?
    '← →  Сменить полосу\n↑  Турбо · ↓  Тормоз\nТап — прыжок, два тапа — трюк.\nПосле свайпа удерживай палец для длинного разгона или торможения.':
    'Стрелки для поворота, ↑ для прыжка, ↻ для трюка.\nУдерживай молнию для разгона или двойную стрелку для торможения.')+
    '\nВеди по значку глаза для обзора.'
@@ -90,6 +119,10 @@ async function start(){
   if(node.textContent!==text)node.textContent=text
  }
  function hud(){
+  if(sprint){
+   label('seconds',seconds(elapsed));label('remaining',Math.max(0,Math.ceil(current.track.length-distance))+' м')
+   $('progress').style.transform='scaleX('+Math.min(1,distance/current.track.length)+')'
+  }
   label('gold',coins);label('dist',Math.floor(distance))
   label('kmh',Math.round(drive.speed*3.6))
   label('placeNo',drive.place)
@@ -108,6 +141,8 @@ async function start(){
   Object.assign(p,{x:-.54,y:0,vy:0,tilt:0})
   distance=coins=spin=vx=squat=toast=time=elapsed=camPitch=camYaw=0
   drive=newDrive();hour=map?19.5:15
+  penalty=0;finishTimes=[Infinity,Infinity];gate.visible=false
+  if(sprint){drive.rivals=[0,0];drive.place=1;p.x=0}
   clearInput();current.track.reset();current.run.visible=!free
   state='idle';$('veil').hidden=true;$('hud').hidden=false;$('hint').hidden=false
   $('toast').style.opacity=0
@@ -115,6 +150,7 @@ async function start(){
  }
  function play(){
   sound.unlock()
+  if(gyro)tilt.start()
   $('veil').hidden=true;$('hud').hidden=false;$('hint').hidden=true;state='go'
  }
  function begin(){
@@ -123,23 +159,32 @@ async function start(){
  }
  function switchMode(){
   if(state==='boot'||state==='loading')return
-  free=!free;reset();play()
+  free=!free;sprint=false;reset();play()
  }
  function pause(end=false){
   if(state==='loading'||state==='boot')return
   sound.quiet();clearInput()
-  state=end?'end':'pause';if(!free)best=Math.max(Math.floor(distance),best);save()
+  state=end?'end':'pause';if(!free&&!sprint)best=Math.max(Math.floor(distance),best);save()
   $('hud').hidden=true;$('veil').hidden=false
   $('title').textContent=end?'Заезд окончен':'Пауза'
   $('result').textContent=(free?'Свободный заезд · ':'')+Math.floor(distance)+' м'+(free?'':'  ·  Монеты '+coins+'  ·  Рекорд '+best+' м')
+  if(sprint){
+   $('title').textContent=end?'Финиш · '+drive.place+'-е место':'Спринт · '+current.track.length+' м'
+   $('result').textContent=seconds(elapsed)+(records[map]?' · Рекорд '+seconds(records[map]):'')+' · Монеты '+coins
+  }
   $('resume').textContent=end?'Ещё заезд':distance?'Продолжить':'Поехали!'
   $('reset').hidden=end;sync()
+  if(gyro)tilt.start()
  }
  function event(kind){
   if(state!=='go')return
   if(kind==='coin'){coins++;sound.tone(875,.09);sound.tone(1320,.21,.057)}
   if(kind==='boost'){p.vy=8.7;sound.knock(false,.55);notice('BIG AIR!')}
-  if(kind==='crash'){sound.tone(190,.47,0,37,.23);pause(true)}
+  if(kind==='crash'){
+   sound.tone(190,.47,0,37,.23)
+   if(!sprint){pause(true);return}
+   penalty=.75;drive.speed=2;drive.pulse=0;squat=1;notice('Столкновение')
+  }
  }
  function act(id){
   begin()
@@ -151,17 +196,18 @@ async function start(){
   }
  }
  const input=controls(canvas,{
-  playing:()=>state==='go'||state==='idle',swipes:()=>swipe,begin,action:act,
+  playing:()=>state==='go'||state==='idle',swipes:()=>swipe||gyro,begin,action:act,
   pan:(dx,dy)=>{yaw=clamp(yaw+dx,-1.03,1.04);pitch=clamp(pitch+dy,-.41,.63)},
   center,pulse:(id,gesture)=>{
    if(gesture)gestureDrive(drive,id)
    else if(id==='brake')drive.pulse=0
    else drive.slow=0
   },
-  steer:sign=>{target=clamp(Math.round((target??p.x)/2.36)+sign,-1,1)*2.36},
+  steer:sign=>{if(gyro)return;target=clamp(Math.round((target??p.x)/2.36)+sign,-1,1)*2.36},
   switched:look=>{if(look)notice('Обзор · глаз для выхода')}
  })
  $('mode').onclick=switchMode
+ $('sprint').onclick=()=>{sprint=!sprint;free=false;reset();play()}
  $('pause').onclick=$('place').onclick=()=>pause()
  $('sound').onclick=()=>{sound.unlock();mute=!mute;sound.mute(mute);sync();save();sound.tone(650)}
  $('reset').onclick=reset
@@ -172,8 +218,17 @@ async function start(){
   $('result').textContent=places[map]+' · Новый заезд'
   frame(performance.now(),true)
  }
- for(const [id,on] of [['buttons',false],['swipes',true]])$(id).onclick=()=>{
-  swipe=on;clearInput();save();sync()
+ for(const id of ['buttons','swipes','gyro'])$(id).onclick=()=>{
+  gyroError=''
+  gyro=id==='gyro';swipe=id==='swipes'
+  clearInput();save();sync()
+  if(gyro)tilt.start()
+  else tilt.stop()
+ }
+ $('calibrate').onclick=tilt.calibrate
+ $('sensitivity').onclick=()=>{
+  sensitivity=(sensitivity+1)%3
+  tilt.setLevel(sensitivity);save();sync()
  }
  $('cycle').onclick=()=>{
   auto=!auto;light.cycle(auto?hour:-1);save();sync();light.draw()
@@ -204,8 +259,9 @@ async function start(){
  document.onvisibilitychange=()=>{if(document.hidden&&state==='go')pause()}
  await light.set(district)
  reset()
+ if(gyro&&window.Capacitor?.Plugins?.HopMotion)tilt.start()
  function physics(dt){
-  const steer=Number(input.down('right'))-Number(input.down('left'))
+  const steer=Number(input.down('right'))-Number(input.down('left'))||(gyro?tilt.steer():0)
   if(steer)target=null
   if(target!==null){
    const delta=target-p.x,step=Math.sign(delta)*Math.min(Math.abs(delta),dt*8.6)
@@ -216,8 +272,24 @@ async function start(){
    p.x=clamp(p.x+vx*dt,-3.22,3.22)
    if(Math.abs(p.x)>=3.22)vx=0
   }
-  const oldPlace=drive.place
-  distance=driveStep(drive,dt,distance,free,input.down('turbo'),input.down('brake'),elapsed)
+  const oldPlace=drive.place,previous=distance
+  const first=drive.rivals[0],second=drive.rivals[1]
+  penalty=Math.max(0,penalty-dt)
+  distance=driveStep(drive,dt,distance,free,!penalty&&input.down('turbo'),input.down('brake'),elapsed,penalty)
+  if(sprint){
+   const finish=current.track.length
+   for(let i=0;i<2;i++)if(!Number.isFinite(finishTimes[i])){
+    finishTimes[i]=crossing(elapsed,dt,i?second:first,drive.rivals[i],finish)
+   }
+   if(distance>=finish){
+    elapsed=crossing(elapsed,dt,previous,distance,finish)
+    distance=finish;drive.place=1+finishTimes.filter(t=>t<elapsed).length
+    records[map]=Math.min(records[map]||Infinity,elapsed)
+    try{localStorage['hopTime'+map]=records[map]}catch{}
+    for(const [i,n] of [440,554,659,880].entries())sound.tone(n,.34,i*.095)
+    pause(true);return
+   }
+  }
   elapsed+=dt
   if(auto)hour=(hour+dt*.2)%24
   if(drive.place<oldPlace)notice(drive.place+'-е место')
@@ -225,12 +297,12 @@ async function start(){
   p.vy-=20*dt;p.y+=p.vy*dt
   if(p.y<=0){if(p.vy<-3){squat=1;sound.knock(false,.94)}p.y=p.vy=0}
   if(spin>0){spin+=dt*1.98;if(spin>=1){spin=0;if(!free){coins+=3;notice('360 FLIP  +3');sound.tone(1110,.2)}}}
-  if(!free)current.track.update(distance,time,p,true,event)
+  if(!free)current.track.update(distance,time,p,true,event,sprint)
  }
  function poseRivals(){
   for(let i=0;i<2;i++){
    const bot=rivals[i],d=drive.rivals[i],depth=distance-d
-   let x=i?-1.11+.53*Math.sin(d*.12):-2.31+.28*Math.sin(d*.13)
+   let x=i?(sprint?2.16:-1.11)+.53*Math.sin(d*.12):-2.31+.28*Math.sin(d*.13)
    const gap=x-p.x
    if(Math.abs(gap)<1.07&&Math.abs(depth)<4.5){
     const side=p.x<-2?1:p.x>2?-1:gap<0?-1:1
@@ -251,7 +323,9 @@ async function start(){
    // Resolve brief contacts even at full boost on slower displays.
    const steps=Math.ceil(dt*60)
    for(let i=0;i<steps&&state==='go';i++)physics(dt/steps)
-  }else if(!free)current.track.update(distance,time,p,false,event)
+  }else if(!free)current.track.update(distance,time,p,false,event,sprint)
+  gate.visible=sprint&&current.track.length-distance<80
+  if(gate.visible)gate.position.z=distance-current.track.length
   light.move(time,distance);light.cycle(auto?hour:-1)
   const pass=current.move(distance,elapsed,light.brightness)
   squat=Math.max(0,squat-dt*4.4)

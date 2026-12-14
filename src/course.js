@@ -79,13 +79,13 @@ export function course(scene,metro=false){
   for(let k=0;k<4;k++)make('coin',lanes[r],z+17.6+k*2.44,1+1.23*Math.sin(pi*k/4))
   make('barrier',lanes[3-r-b],z+spacing-3)
  }
- return {botJump,reset(){for(const o of objects)o.lap=-9},update(d,time,player,active,hit){
+ return {length,botJump,reset(){for(const o of objects)o.lap=-9},update(d,time,player,active,hit,sprint=false){
   for(let o of objects){
    let lap=Math.floor((d+length-12-o.z)/length),ahead=o.z+length*lap-d
    let {g,kind,x,h}=o
    if(o.lap!==lap||!active&&d===0){o.lap=lap;o.gone=false}
    // Retire missed pickups behind the player before they cross the chase camera.
-   g.visible=lap>=0&&!o.gone&&ahead>(kind==='coin'?-.94:-3.8)&&ahead<(kind==='coin'?45:77)
+   g.visible=(!sprint||lap===0)&&lap>=0&&!o.gone&&ahead>(kind==='coin'?-.94:-3.8)&&ahead<(kind==='coin'?45:77)
    if(!g.visible)continue
    g.position.set(x,0,-ahead)
    if(kind==='coin'){
@@ -98,7 +98,7 @@ export function course(scene,metro=false){
    if(kind==='coin'&&Math.abs(ahead)<.62&&gap<.81&&Math.abs(player.y-h)<1.17){
     g.visible=false;o.gone=true;hit('coin')
    }
-   if(kind==='barrier'&&Math.abs(ahead)<.42&&gap<1.18&&player.y<.95)hit('crash')
+   if(kind==='barrier'&&Math.abs(ahead)<.42&&gap<1.18&&player.y<.95){o.gone=true;g.visible=false;hit('crash')}
    if(kind==='ramp'&&ahead<1.8&&ahead>=-1.8&&gap<1.17&&player.vy<=0){
     let height=(1.8-ahead)*1.05/3.6
     if(player.y<=height+.21){player.y=height;player.vy=0;player.tilt=.28

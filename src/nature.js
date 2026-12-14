@@ -11,9 +11,9 @@ export async function assets(){
   g.setIndex(new T.BufferAttribute(new Uint32Array(buffer,...v.idx),1))
   if(v.foliage)g.points=new Float32Array(buffer,...v.foliage)
  }
- await Promise.all('treeA treeB treeA-n treeB-n bench bench-n wall wall-n rock rock-n ash oak weed grass fern stones stones-n slab slab-n cement cement-n tar-n ripple'.split(' ').map(async name=>{
+ await Promise.all('treeA treeB treeA-n treeB-n bench bench-n wall wall-n rock rock-n ash oak weed grass fern stones stones-n slab slab-n cement cement-n ripple'.split(' ').map(async name=>{
   let t=images[name]=await loader.loadAsync('pack/'+name+(name==='ripple'?'.jpg':'.webp'))
-  t.flipY=['ash','oak','slab','stones','cement','slab-n','stones-n','cement-n','ripple','tar-n'].includes(name)
+  t.flipY=['ash','oak','slab','stones','cement','slab-n','stones-n','cement-n','ripple'].includes(name)
   if(!name.endsWith('-n')&&name!=='ripple')t.colorSpace=T.SRGBColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=name==='slab'?8:2
  }))

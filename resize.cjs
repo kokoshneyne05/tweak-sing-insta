@@ -1,6 +1,8 @@
 const sharp=require('sharp'),fs=require('fs');
 fs.mkdirSync('lite',{recursive:true})
-;(async()=>{for(const kind of ['road','sky'])for(let i=0;i<12;i++){
+;(async()=>{for(const kind of ['road','sky','normal','surface'])for(let i=0;i<12;i++){
  let name=kind+i+'.jpg'
- await sharp('assets/'+name).resize(kind=='sky'?3072:1536).jpeg({quality:87}).toFile('lite/'+name)
+ if(process.argv.includes('--materials')&&(kind==='sky'||kind==='road'))continue
+ const widths={sky:3072,road:1536,normal:1024,surface:768}
+ await sharp('assets/'+name).resize(widths[kind]).jpeg({quality:87}).toFile('lite/'+name)
 }})()

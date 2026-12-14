@@ -188,6 +188,27 @@ p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
  #panel{padding:.84em;font-size:12px}
  #hud .ctrl{font-size:1.1em}
 }
+#hud.gyro #driveLeft .cluster{display:none}
+#hud.gyro #brake{height:4.7em;width:4.7em}
+#panel #gyroError{color:#ffcd9b}
+#gyroPanel{display:grid;gap:.45em}
+.balanceLine{align-items:center;font:550 .84em system-ui;color:#d9ece7;gap:1em}
+#gauge{height:.46em;flex:1;background:linear-gradient(90deg,#475553 49%,#efddb5 49%,#efddb5 51%,#475553 51%);border-radius:1em;position:relative}
+#cursor{position:absolute;height:1.04em;width:1.04em;left:50%;top:50%;border-radius:100%;background:#96f4d0;transform:translate(-50%,-50%);box-shadow:0 0 .4em #87e9df99}
+#balance{min-width:8em;text-align:right}
+#panel #gyroPanel button{min-height:2.8em;font-size:.86em}
+#lap{position:absolute;top:max(var(--edge),env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:1em;overflow:hidden;padding:.55em 1em .68em;background:#111b20ac;display:flex;justify-content:space-between;font:650 1em system-ui;font-variant-numeric:tabular-nums;width:14em}
+#remaining{color:#ffdc94}
+#progress{height:3px;position:absolute;bottom:0;background:#fcd992;left:0;right:0;transform-origin:left}
+#panel #sprint{background:#374a4a;color:#ffe1a3}
+@media (orientation:portrait),(max-width:720px){
+ #lap{top:calc(6.7em + env(safe-area-inset-top))}
+ #lap:not([hidden])+#toast{top:calc(8.05em + env(safe-area-inset-top))}
+}
+@media(max-height:400px) and (max-width:720px) and (orientation:landscape){
+ #lap{top:calc(4.6em + env(safe-area-inset-top))}
+ #lap:not([hidden])+#toast{top:calc(6.5em + env(safe-area-inset-top))}
+}
 </style>
 </head>
 <body>
@@ -212,6 +233,7 @@ p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
 <button id="tour" title="Обзор" aria-label="Обзор камеры" aria-pressed="false"><svg><use href="#eye"/></svg></button>
 <button id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="6" height="20" rx="2"/><rect x="14" y="2" width="6" height="20" rx="2"/></svg></button>
 </div></div>
+<div id="lap" hidden><span id="seconds"></span><span id="remaining"></span><i id="progress"></i></div>
 <div id="toast"></div>
 <div class="controls">
 <div id="driveLeft">
@@ -236,14 +258,19 @@ p{font:600 1em/1.5 system-ui;margin:.75em 0;color:#d9dbf2}
 <div class="setting"><span>Карта</span>
 <div class="segments"><button id="river">Речной парк</button><button id="neon">Неоновый квартал</button></div></div>
 <div class="setting"><span>Управление</span>
-<div class="segments"><button id="buttons">Кнопки</button><button id="swipes">Свайпы</button></div></div>
+<div class="segments"><button id="buttons">Кнопки</button><button id="swipes">Свайпы</button><button id="gyro">Гироскоп</button></div></div>
 <div class="setting"><span>Освещение</span>
 <button class="choice" id="change"><svg><use href="#arr"/></svg><span id="district"></span><svg style="transform:rotate(180deg)"><use href="#arr"/></svg></button></div>
 <div class="pair"><button class="small toggle" id="cycle">Смена суток</button><button class="small toggle" id="sound">Звук</button></div>
 </div>
 <div class="actions">
 <p id="guide"></p>
-<button class="small" id="mode"><span id="modeLabel"></span></button>
+<p id="gyroError" role="status" hidden></p>
+<div id="gyroPanel" hidden>
+<div class="pair balanceLine"><div id="gauge"><i id="cursor"></i></div><span id="balance">Держи телефон ровно</span></div>
+<div class="pair"><button class="small" id="calibrate">Калибровка</button><button class="small" id="sensitivity"></button></div>
+</div>
+<div class="pair"><button class="small" id="mode"><span id="modeLabel"></span></button><button class="small" id="sprint"></button></div>
 <div class="pair"><button class="small" id="reset">Сначала</button><button class="go" id="resume"></button></div>
 </div>
 </div>

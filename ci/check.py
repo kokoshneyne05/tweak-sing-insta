@@ -30,11 +30,13 @@ if __name__ == '__main__':
             info = plistlib.loads(ipa.read(app + 'Info.plist'))
             if info['CFBundleIdentifier'] != 'games.hopcity.skate' or info['DTPlatformName'] != 'iphoneos':
                 raise ValueError('Wrong app or wrong target platform')
+            if not info.get('NSMotionUsageDescription'):
+                raise ValueError('Missing motion description')
             if not ipa.getinfo(app + info['CFBundleExecutable']).file_size:
                 raise ValueError('Missing executable')
             check(lambda name: ipa.read(app + 'public/' + name))
             print(info['CFBundleIdentifier'], info['DTSDKName'], info['MinimumOSVersion'])
         size = path.stat().st_size
         print(f'{path.name}: {size / 1e6:.2f} MB')
-        if not 400_000_000 <= size <= 500_000_000:
-            raise ValueError('IPA size outside requested 400–500 MB range')
+        if size > 2_000_000_000:
+            raise ValueError('IPA exceeds the requested 2 GB limit')

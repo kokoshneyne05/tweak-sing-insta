@@ -85,33 +85,36 @@ export function outdoor(scene,renderer,camera){
   gl_FragColor=vec4(col,1.);
  }`})
  let sea=mesh(scene,plane,water,65,-.255,-20,125,225,1);sea.rotation.x=-pi/2;sea.castShadow=false
- const metroLight={value:0}
- const roadMat=new T.MeshPhongMaterial({normalMap:images['tar-n'],shininess:27,specular:0x111314})
+ const metroLight={value:0},surface={value:null}
+ const roadMat=new T.MeshPhongMaterial({shininess:27,specular:0x111314})
  roadMat.normalScale.set(.39,.39)
  roadMat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,shared,{metroLight,slabs:{value:images.slab},slabN:{value:images['slab-n']},wetNoise:{value:images.cement}})
+  Object.assign(s.uniforms,shared,{surface,metroLight,slabs:{value:images.slab},slabN:{value:images['slab-n']},wetNoise:{value:images.cement}})
   s.vertexShader='varying vec3 world;\n'+s.vertexShader.replace('#include <project_vertex>',`
   world=(modelMatrix*vec4(position,1.)).xyz;
   #include <project_vertex>`)
-  s.fragmentShader=mirrorCode+'uniform sampler2D slabs,slabN,wetNoise;uniform float metroLight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader=mirrorCode+'uniform sampler2D surface,slabs,slabN,wetNoise;uniform float metroLight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec2 p=vec2(world.x,world.z-distanceRun);
    float margin=smoothstep(2.94,2.96,abs(world.x));
    vec2 uv=p/3.5;
    vec3 slab=texture2D(slabs,uv).rgb;
    vec3 n=mix(texture2D(normalMap,vNormalMapUv).rgb,texture2D(slabN,uv).rgb,margin)*2.-1.;
+   vec2 arm=texture2D(surface,vNormalMapUv).rg;
+   float rough=mix(arm.g,.67,margin);
    float grit=dot(diffuseColor.rgb,vec3(.3,.57,.13));
    vec3 base=mix(diffuseColor.rgb,slab,margin);
    float lightness=texture2D(wetNoise,uv*.5).r;
-   float wet=smoothstep(.075,.145,lightness+.2*grit-.02*n.x);
+   float wet=smoothstep(.075,.145,lightness+.2*grit-.02*n.x+(.55-rough)*.065);
+   base*=mix(.67+.33*arm.r,1.,margin);
    float paint=step(abs(abs(p.x)-2.87),.028)*smoothstep(.051,.17,grit+.035*n.y);
    vec3 direct=outgoingLight/(diffuseColor.rgb+.003);
    base=mix(base,vec3(.55,.48,.3),paint*.84);
    float border=smoothstep(2.4,3.98,abs(p.x));
    base*=1.-border*.46;
    vec3 eye=normalize(cameraPosition-world);
-   vec3 r=reflectAt(world,n.xy*(.004+.016*(1.-wet)));
+   vec3 r=reflectAt(world,n.xy*(.002+.006*rough+.012*(1.-wet)));
    float fresnel=pow(1.-abs(eye.y),3.8);
-   float f=(.018+.187*fresnel)*(.08+.92*wet);
+   float f=(.018+.187*fresnel)*(.08+.92*wet)*(1.23-.45*rough);
    vec3 norm=normalize(vec3(n.x*.22,1.,n.y*.22));
    float sparkle=pow(clamp(dot(norm,normalize(eye+sunlight)),0.,1.),300.)*wet;
    outgoingLight=mix(base*direct*(1.03-wet*.51),r,f)+vec3(1.,.84,.61)*sparkle*day*1.15;
@@ -129,13 +132,13 @@ export function outdoor(scene,renderer,camera){
  scene.fog=new T.FogExp2('#c7d5da',.0095)
  let setIndex=0,night=null,daySky=null,presetSky=null
  const loader=new T.TextureLoader()
- async function get(name){
+ async function get(name,data=false){
   let tex=await loader.loadAsync(name+'.jpg')
   if(HD&&tex.image.width>4096){
    let c=document.createElement('canvas');c.width=4096;c.height=2048
    c.getContext('2d').drawImage(tex.image,0,0,c.width,c.height);tex.image=c
   }
-  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;return tex
+  tex.colorSpace=data?T.NoColorSpace:T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;return tex
  }
  async function set(i){
   if(!night){
@@ -144,8 +147,12 @@ export function outdoor(scene,renderer,camera){
   }
   // A fixed night panorama should not persist through a dynamic noon.
   if(i>=9&&!daySky)daySky=await get('pack/day')
-  let sky=await get('sky'+i),ground=await get('road'+i)
+  const sky=await get('sky'+i)
+  const [ground,normal,arm]=await Promise.all([get('road'+i),get('normal'+i,true),get('surface'+i,true)])
   presetSky?.dispose();roadMat.map?.dispose()
+  roadMat.normalMap?.dispose();surface.value?.dispose()
+  normal.anisotropy=4;arm.anisotropy=2
+  roadMat.normalMap=normal;surface.value=arm
   setIndex=i;presetSky=sky;skyMat.uniforms.pano.value=sky
   ground.repeat.set(18.48/6,118/6);ground.anisotropy=8;roadMat.map=ground
   roadMat.normalMap.repeat.copy(ground.repeat)

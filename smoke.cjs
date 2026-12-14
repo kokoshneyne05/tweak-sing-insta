@@ -14,7 +14,7 @@ let script=fs.readFileSync('src/game.js','utf8').replace('frame(last);',`
  let clacks=0
  const knock=sound.knock.bind(sound)
  sound.knock=(onRail,v)=>{if(onRail)clacks++;knock(onRail,v)}
- window.tick=(n,step=1000/60)=>{for(let i=0;i<n;i++)frame(last+step);return {p,distance,coins,state,district,spin,free,camPitch,camYaw,drive,swipe,hour,auto,map,elapsed,brightness:light.brightness,pass:sound.previous,clacks}}
+ window.tick=(n,step=1000/60)=>{for(let i=0;i<n;i++)frame(last+step);return {p,distance,coins,state,district,spin,free,camPitch,camYaw,drive,swipe,gyro,sprint,records,finishTimes,hour,auto,map,elapsed,brightness:light.brightness,pass:sound.previous,clacks}}
  window.draw=()=>light.draw()
  frame(last);`).replace('renderer.setAnimationLoop(frame)','').replace('  light.draw()\n }','  // manual render\n }')
 const test=esbuild.buildSync({stdin:{contents:script,resolveDir:process.cwd()+'/src'},bundle:true,define:{HD:'false'},write:false}).outputFiles[0].text
@@ -164,6 +164,73 @@ const lap=await page.evaluate(()=>{
 })
 console.log('Metro lap',lap.distance,lap.state)
 assert(lap.distance>=281&&lap.state==='go')
+await page.locator('#pause').tap()
+await page.evaluate(()=>{
+ Object.defineProperty(screen.orientation,'angle',{configurable:true,value:90})
+ window.DeviceOrientationEvent.requestPermission=async()=>'denied'
+})
+await page.locator('#gyro').tap()
+assert(!(await tick(0)).gyro)
+assert(await page.locator('#gyroError').isVisible())
+await page.evaluate(()=>window.DeviceOrientationEvent.requestPermission=async()=>'granted')
+await page.locator('#gyro').tap()
+const lean=(beta,gamma=0)=>page.evaluate(([beta,gamma])=>{
+ for(let i=0;i<32;i++)window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma}))
+},[beta,gamma])
+await lean(4)
+await page.locator('#sensitivity').tap()
+await lean(17)
+assert.equal(await page.locator('#balance').innerText(),'Вправо')
+await page.screenshot({path:'/tmp/gyro-menu.png'})
+await page.locator('#calibrate').tap()
+await lean(17)
+assert.equal(await page.locator('#balance').innerText(),'По центру')
+await page.locator('#mode').tap()
+const neutral=await tick(6)
+assert(neutral.gyro&&neutral.free)
+await lean(34)
+const right=await tick(23);assert(right.p.x>1)
+await lean(-8)
+const left=await tick(40);console.log('Tilt positions',neutral.p.x,right.p.x,left.p.x);assert(left.p.x<-1)
+await page.evaluate(()=>Object.defineProperty(screen.orientation,'angle',{configurable:true,value:0}))
+await lean(0,0)
+assert.equal(await page.evaluate(()=>localStorage.hopGyro),'true')
+await page.locator('#pause').tap()
+await page.locator('#buttons').tap()
+assert(!(await tick(0)).gyro)
+await page.locator('#sprint').tap()
+assert((await tick(0)).sprint)
+const racing=await tick(85)
+assert.equal(racing.state,'go')
+const near=await page.evaluate(()=>{
+ let s
+ for(let i=0;i<5000;i++){
+  s=window.tick(1)
+  if(s.distance>=263||s.state==='end')break
+ }
+ return s
+})
+assert.equal(near.state,'go')
+await page.evaluate(()=>window.draw())
+await page.screenshot({path:'/tmp/hop-finish.png'})
+const result=await tick(320)
+console.log('Finish',result.distance,result.elapsed,result.drive.place)
+assert(result.sprint&&result.distance===280&&result.state==='end')
+assert.equal(result.records[1],result.elapsed)
+assert.equal(result.drive.place,1+result.finishTimes.filter(t=>t<result.elapsed).length)
+assert.equal(Number(await page.evaluate(()=>localStorage.hopTime1)),result.elapsed)
+await page.screenshot({path:'/tmp/hop-podium.png'})
+await page.locator('#resume').tap()
+const restart=await tick(5)
+assert(restart.state==='go'&&restart.distance<2&&restart.sprint&&restart.records[1]===result.elapsed)
+await page.locator('#pause').tap()
+await page.locator('#river').tap()
+await page.locator('#resume').tap()
+const river=await tick(3400)
+assert(river.distance===240&&river.state==='end'&&river.records[0]>0)
+assert.equal(river.records[1],result.elapsed)
+await page.locator('#sprint').tap()
+assert(!(await tick(0)).sprint)
 assert.deepEqual(errors,[]);console.log('PASS')
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

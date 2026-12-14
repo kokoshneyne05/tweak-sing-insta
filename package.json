@@ -1,9 +1,9 @@
 {
   "name": "hop-city",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Hop City 3D skate arcade for iOS and WebGL 2",
   "scripts": {
-    "test": "node smoke.cjs",
+    "test": "node mechanics.cjs && node smoke.cjs",
     "build": "node build.cjs",
     "ios": "node build.cjs --hd && cap sync ios",
     "start": "python -m http.server 3000 --directory www"
